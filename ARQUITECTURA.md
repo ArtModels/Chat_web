@@ -42,7 +42,7 @@ graph TD
 
     %% SINK/INTEGRACIONES
     subgraph Integrations ["Capa de Integración y Notificaciones"]
-        Sheets CRM[("Google Sheets CRM<br/>(Append/Update por ID)")]:::database
+        Sheets_CRM[("Google Sheets CRM<br/>(Append/Update por ID)")]:::database
         Gmail["Gmail Alert<br/>(Notificación a ventas)"]:::integration
         Telegram["Telegram Alert<br/>(Alerta instantánea)"]:::integration
     end
@@ -58,18 +58,18 @@ graph TD
     Cond -- "Sí (Cierre de captura)" --> CleanChat
     
     %% Flujo Datos Limpios Chat
-    CleanChat --> Sheets CRM
-    Sheets CRM --> Gmail & Telegram
+    CleanChat --> Sheets_CRM
+    Sheets_CRM --> Gmail & Telegram
     Gmail --> RetFarewell
 
     %% Flujos Formulario
     T2 --> CleanForm
-    CleanForm --> Sheets CRM
+    CleanForm --> Sheets_CRM
     
     %% Aplicar clases
     class T1,T2 trigger;
     class Agent,Model,CleanForm,CleanChat,Cond,RetAgent,RetFarewell process;
-    class Memory,Sheets CRM database;
+    class Memory,Sheets_CRM database;
     class Gmail,Telegram integration;
 ```
 
