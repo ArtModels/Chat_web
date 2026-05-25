@@ -20,10 +20,10 @@ graph TD
 
     %% CANAL CONVERSACIONAL (CHAT)
     subgraph Chat_Channel ["Canal Conversacional (Chat Integrado)"]
-        T1["LangChain Chat Trigger<br/>(Interface Pública Chat)"]:::trigger
-        Agent["AI Agent<br/>(LangChain Agent)"]:::process
-        Model["GPT-4o-Mini<br/>(OpenAI Chat Model)"]:::process
-        Memory["Postgres Chat Memory<br/>(Historial de 20 mensajes)"]:::database
+        T1["LangChain Chat Trigger - Interface Publica Chat"]:::trigger
+        Agent["AI Agent - LangChain Agent"]:::process
+        Model["GPT-4o-Mini - OpenAI Chat Model"]:::process
+        Memory["Postgres Chat Memory - Historial de 20 mensajes"]:::database
     end
 
     %% CANAL TRANSACCIONAL (FORMULARIO WEB)
@@ -34,8 +34,8 @@ graph TD
 
     %% PROCESAMIENTO CONVERSACIONAL Y EXTRACTOR
     subgraph Processing ["Procesamiento y Extracción de Datos"]
-        Cond{"¿Tiene Bloque<br/>de Datos?"}:::process
-        CleanChat["JS: Pulir JSON (Chat)<br/>(Normalización de campos)"]:::process
+        Cond["Tiene Bloque de Datos"]:::process
+        CleanChat["JS: Pulir JSON Chat - Normalizacion de campos"]:::process
         RetAgent["Retornar Respuesta Agent<br/>(Conversación fluida)"]:::process
         RetFarewell["Retornar Despedida<br/>(Limpia payload XML)"]:::process
     end
