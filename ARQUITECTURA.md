@@ -23,7 +23,7 @@ graph TD
         T1["LangChain Chat Trigger<br/>(Interface Pública Chat)"]:::trigger
         Agent["AI Agent<br/>(LangChain Agent)"]:::process
         Model["GPT-4o-Mini<br/>(OpenAI Chat Model)"]:::process
-        Memory[("Postgres Chat Memory<br/>(Historial de 20 mensajes)")]:::database
+        Memory["Postgres Chat Memory<br/>(Historial de 20 mensajes)"]:::database
     end
 
     %% CANAL TRANSACCIONAL (FORMULARIO WEB)
