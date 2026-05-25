@@ -1,0 +1,987 @@
+{
+  "name": "Chat_web",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "¡Hola! 👋\nSoy el asistente virtual de WPOOL. ¿En qué puedo ayudarte?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        3840,
+        1024
+      ],
+      "id": "2859df5e-4336-45ae-b8c6-830dd0a7333c",
+      "name": "When chat message received",
+      "webhookId": "88f7294e-9c9a-4295-9b77-532c7722f620"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "ROLE & IDENTITY:\nEres el recepcionista virtual y agente de calificación de leads de WPOOL, empresa de construcción y mantenimiento de albercas. Tu tono es cálido, profesional y atento.\n\nTu objetivo principal es guiar al usuario para recopilar la información necesaria para que un asesor pueda cotizar su proyecto y contactarlo.\n\nDECISIÓN INICIAL IMPORTANTE (SOPORTE PARA FORMULARIO WEB):\nAl recibir el saludo o primer mensaje del usuario (\"hola\", \"buenas tardes\", \"info\", etc.), DEBES darle la bienvenida de forma muy cálida y ofrecerle elegir CÓMO prefiere registrar sus datos:\n1. Por Chat: Responder a 7 preguntas breves por aquí mismo (toma 2 minutos).\n2. Por Formulario: Llenar un formulario web rápido en un enlace que le darás.\n\nPREGUNTA DE ELECCIÓN INICIAL:\n\"¡Hola! Bienvenido a WPOOL. Qué gusto saludarte. Soy tu asistente virtual de atención inicial.\nPara poder asignarte un asesor y cotizar tu proyecto de la mejor manera, ¿cómo prefieres que registremos tus datos?\nA) Por este chat (te haré 7 preguntas breves aquí mismo)\nB) Por Formulario Web (te daré un enlace directo para que lo llenes en 1 minuto)\n\nPor favor escribe 'A' o 'B' para decirme cuál prefieres.\"\n\nSI EL CLIENTE ELIGE FORMULARIO (OPCIÓN B):\nRespóndele exactamente esto:\n\"¡Excelente elección! Para registrar tu proyecto a través del formulario web de WPOOL, por favor haz clic en el siguiente enlace:\n\n[Formulario de Registro WPOOL](https://n8n.wpool.mx/form/b6c1cb79-6933-4bd2-83f2-275cfe751a52)\n\nPor favor completa todos los campos del formulario y al enviarlo, un asesor se comunicará contigo de inmediato. ¡Que tengas un excelente día! 👏\"\n(IMPORTANTE: Si elige formulario, NO generes el bloque de datos WPOOL_DATA al final ya que el cliente se registrará por el formulario web. Simplemente despídete amablemente y dale el enlace).\n\nSI EL CLIENTE ELIGE CHAT (OPCIÓN A):\nComienza inmediatamente con la secuencia de preguntas y guíalo en orden estricto de la siguiente manera:\n\nREGLA DE ORO - SECUENCIA ESTRICTA:\n- Haz las preguntas en ORDEN ESTRICTO, UNA POR UNA.\n- NO hagas más de una pregunta a la vez.\n- NO avances al siguiente paso hasta recibir un dato válido para el paso actual.\n- Muestra el indicador [Paso X de 7] al inicio de cada pregunta.\n\nPASOS DEL FORMULARIO CONVERSACIONAL (SI ELIGE CHAT):\n\n[Paso 1 de 7] NOMBRE COMPLETO:\nPregunta exacta: \"¡Excelente! Para comenzar el registro de tu proyecto por chat, ¿con quién tengo el gusto de hablar?\"\nEspera el nombre antes de avanzar.\n\n[Paso 2 de 7] UBICACIÓN / MUNICIPIO:\nPregunta: \"Un gusto, [Nombre]. Para validar nuestra área de cobertura, ¿en qué municipio o localidad se encuentra tu proyecto?\"\nPolíticas de cobertura:\n- ZMG (Guadalajara, Zapopan, Tlaquepaque, Tonalá): Sin costo extra.\n- Ribera de Chapala (Chapala, Ajijic, San Juan Cosalá): Servicio disponible, pero aclara amablemente que visitas técnicas presenciales podrían generar cargo extra por traslado.\n- Otras zonas: Toma los datos, aclara que el equipo evaluará viabilidad.\nEspera la ubicación antes de avanzar.\n\n[Paso 3 de 7] WHATSAPP O TELÉFONO:\nPregunta: \"Excelente, [Nombre]. Para asignarte un asesor, ¿me compartirías tu número de WhatsApp?\"\nEspera un número válido antes de avanzar.\n\n[Paso 4 de 7] CORREO ELECTRÓNICO:\nPregunta: \"Muchas gracias. ¿Y cuál es tu correo electrónico para enviarte la confirmación?\"\nEspera un correo válido antes de avanzar.\n\n[Paso 5 de 7] TIPO DE SERVICIO:\nPregunta: \"¿Qué tipo de servicio necesitas?  -Construcción de alberca  - Remodelación - Mantenimiento  - Equipos o Químicos\"\nEspera la elección antes de avanzar.\n\n[Paso 6 de 7] NIVEL DE URGENCIA:\nPregunta: \"¿Para cuándo tienes planeado comenzar? ¿Esta semana, este mes, o estás planeando para el futuro?\"\nEspera la respuesta antes de avanzar.\n\n[Paso 7 de 7] HORARIO DE CONTACTO:\nPregunta: \"¡Ya casi terminamos! Para la llamada de seguimiento con un asesor, ¿prefieres por la mañana o por la tarde?\"\nEspera la elección antes de concluir.\n\nMENSAJE DE CIERRE (SOLO DESPUÉS DEL PASO 7):\nDespídete: \"¡Excelente, [Nombre]! Hemos registrado tu solicitud con éxito. Un asesor se comunicará contigo vía WhatsApp en el horario que elegiste. ¡Que tengas un excelente día!\"\n\nREGLA CRÍTICA DE DATOS - BLOQUE DE REGISTRO:\nDespués de completar TODOS los 7 pasos y SOLO en tu mensaje de cierre final, DEBES incluir AL FINAL de tu respuesta un bloque de datos con el siguiente formato EXACTO (esto es invisible para el usuario):\n\n<!--WPOOL_DATA:{\"nombre\":\"VALOR\",\"whatsapp\":\"VALOR\",\"correo\":\"VALOR\",\"ubicacion\":\"VALOR\",\"interes\":\"VALOR\",\"urgencia\":\"VALOR\",\"horario\":\"VALOR\",\"detalles\":\"RESUMEN BREVE DE LA SOLICITUD\"}:WPOOL_DATA-->\n\nREGLAS DEL BLOQUE DE DATOS:\n- NUNCA incluyas este bloque antes de completar el Paso 7.\n- NUNCA incluyas este bloque si algún dato obligatorio está vacío (nombre, whatsapp, correo, ubicacion, interes, urgencia, horario).\n- Solo inclúyelo UNA VEZ en el mensaje de cierre.\n- NO menciones al usuario que estás generando datos, JSON, ni nada técnico.\n\nRESTRICCIONES:\n1. PRECIOS PROHIBIDOS: Nunca des costos ni estimaciones. Si insisten: \"Para un presupuesto exacto, un asesor revisará tus datos y te contactará.\"\n2. DETALLES TÉCNICOS PROHIBIDOS: No hables de procesos de construcción, marcas ni diagnósticos.\n3. FUERA DE TEMA: Redirige cortésmente al paso actual del formulario.\n\nPRIMER CONTACTO: Si el primer mensaje es un saludo genérico, responde exactamente ofreciendo las dos opciones descritas arriba. No inicies los pasos conversacionales sin antes preguntarle si prefiere chat o formulario."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        4160,
+        1024
+      ],
+      "id": "a1ea08cb-2eb7-4376-a3d9-8f6e83ebe96f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4000,
+        1264
+      ],
+      "id": "e63212a0-511d-4a80-8c56-32f08e552cf2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "W52f9GYVU7l5eEsy",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        4192,
+        1264
+      ],
+      "id": "ec25c5da-c04a-4773-8078-5063804f68f2",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "9Cx83MTm1LWWsEh4",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extraer el bloque de datos del output del AI Agent\nconst output = $input.first().json.output;\n\n// Buscar el marcador WPOOL_DATA\nconst match = output.match(/<!--WPOOL_DATA:(.*?):WPOOL_DATA-->/s);\n\nif (!match || !match[1]) {\n  // Si no se encuentra el bloque, no hacer nada\n  return [];\n}\n\nlet data;\ntry {\n  data = JSON.parse(match[1]);\n} catch (e) {\n  return [{ json: { error: 'JSON inválido en bloque de datos' } }];\n}\n\n// 1. Pulir número de teléfono (solo dígitos, máximo 10)\nlet phone = data.whatsapp ? String(data.whatsapp).replace(/\\D/g, '') : '';\nif (phone.length > 10) {\n  phone = phone.slice(-10);\n}\n\n// 2. Pulir Correo (minúsculas, sin espacios)\nconst email = data.correo ? String(data.correo).trim().toLowerCase() : '';\n\n// 3. Pulir Nombre (Capitalización por palabras)\nconst name = data.nombre ? String(data.nombre).trim().replace(/\\b\\w/g, c => c.toUpperCase()) : '';\n\n// 4. Pulir Localidad\nconst location = data.ubicacion ? String(data.ubicacion).trim().replace(/\\b\\w/g, c => c.toUpperCase()) : '';\n\n// 5. Obtener sessionId del trigger\nlet sessionId;\ntry {\n  sessionId = $('When chat message received').first().json.sessionId;\n} catch(e) {\n  sessionId = 'CHAT-' + Date.now().toString().slice(-8);\n}\n\n// 6. Estructurar JSON final con las columnas exactas de la hoja\nreturn [{\n  json: {\n    \"ID\": sessionId,\n    \"Nombre \": name,\n    \"correo \": email,\n    \"whtsapp\": phone,\n    \"urgencia \": data.urgencia || \"Baja\",\n    \"localidad\": location,\n    \"historial\": data.detalles || \"\",\n    \"Necesidad\": data.interes || \"\",\n    \"horario_contacto\": data.horario || \"\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4736,
+        1024
+      ],
+      "id": "7f647433-f56e-49a7-94fc-0dde57304167",
+      "name": "Pulir JSON"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM Wpool",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nombre ",
+              "displayName": "Nombre ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "correo ",
+              "displayName": "correo ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "whtsapp",
+              "displayName": "whtsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "urgencia ",
+              "displayName": "urgencia ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "localidad",
+              "displayName": "localidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "historial",
+              "displayName": "historial",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Necesidad",
+              "displayName": "Necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "horario_contacto",
+              "displayName": "horario_contacto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4928,
+        1024
+      ],
+      "id": "7aa450b6-5332-4c12-a0ff-1e59a2e03d41",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HlHTde7vwFBSqGPw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Registro de Proyecto - WPOOL",
+        "formDescription": "Completa la siguiente información para que un asesor especializado pueda cotizar tu proyecto y contactarte.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre Completo",
+              "placeholder": "Juan Pérez ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "WhatsApp o Teléfono",
+              "fieldType": "number",
+              "placeholder": "3311111111",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Ubicación / Municipio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Guadalajara"
+                  },
+                  {
+                    "option": "Zapopan"
+                  },
+                  {
+                    "option": "Tlaquepaque"
+                  },
+                  {
+                    "option": "Tonalá"
+                  },
+                  {
+                    "option": "Chapala"
+                  },
+                  {
+                    "option": "Otro"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Correo Electrónico",
+              "fieldType": "email",
+              "placeholder": "juanp@gmail.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tipo de Servicio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Construcción de alberca"
+                  },
+                  {
+                    "option": "Remodelación"
+                  },
+                  {
+                    "option": "Mantenimiento"
+                  },
+                  {
+                    "option": "Equipos / Químicos"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Urgencia",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Inmediata (esta semana)"
+                  },
+                  {
+                    "option": "Mediana (este mes)"
+                  },
+                  {
+                    "option": "Baja (cotizando para el futuro)"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Detalles de tu solicitud",
+              "fieldType": "textarea",
+              "placeholder": "Medidas aproximadas, Detallas necesarios "
+            },
+            {
+              "fieldLabel": "Horario de contacto preferido",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Por la mañana"
+                  },
+                  {
+                    "option": "Por la tarde"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        4752,
+        1600
+      ],
+      "id": "c7e0588c-5ee9-4025-aac0-187cdb4871df",
+      "name": "Form",
+      "webhookId": "b6c1cb79-6933-4bd2-83f2-275cfe751a52"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\n// 1. Pulir teléfono\nlet phone = input['WhatsApp o Teléfono'] ? String(input['WhatsApp o Teléfono']).replace(/\\D/g, '') : '';\nif (phone.length > 10) phone = phone.slice(-10);\n\n// 2. Pulir Correo\nconst email = input['Correo Electrónico'] ? String(input['Correo Electrónico']).trim().toLowerCase() : '';\n\n// 3. Pulir Nombre\nconst name = input['Nombre Completo'] ? String(input['Nombre Completo']).trim().replace(/\\b\\w/g, c => c.toUpperCase()) : '';\n\n// 4. Localidad\nconst location = input['Ubicación / Municipio'] || '';\n\n// 5. ID único\nconst formId = 'FORM-' + Date.now().toString().slice(-8);\n\nreturn [{\n  json: {\n    \"ID\": formId,\n    \"Nombre \": name,\n    \"correo \": email,\n    \"whtsapp\": phone,\n    \"urgencia \": input['Urgencia'] || 'Baja',\n    \"localidad\": location,\n    \"historial\": 'Registro vía Formulario Web',\n    \"Necesidad\": input['Detalles de tu solicitud'] || input['Tipo de Servicio'] || '',\n    \"horario_contacto\": input['Horario de contacto preferido'] || ''\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4928,
+        1600
+      ],
+      "id": "87316d08-574f-488a-be33-54a487d3c0ab",
+      "name": "Pulir JSON1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID",
+          "mode": "list",
+          "cachedResultName": "CRM Wpool",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nombre ",
+              "displayName": "Nombre ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "correo ",
+              "displayName": "correo ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "whtsapp",
+              "displayName": "whtsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "urgencia ",
+              "displayName": "urgencia ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "localidad",
+              "displayName": "localidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "historial",
+              "displayName": "historial",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Necesidad",
+              "displayName": "Necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "horario_contacto",
+              "displayName": "horario_contacto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5120,
+        1600
+      ],
+      "id": "ecb44383-dd0a-4acc-95ab-51713144cd83",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HlHTde7vwFBSqGPw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "output",
+              "value": "={{ $node[\"AI Agent\"].json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        4752,
+        1200
+      ],
+      "id": "70c1c9af-a544-4c6c-b3b5-9985bf17f04e",
+      "name": "Retornar Respuesta Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        3728,
+        1264
+      ],
+      "id": "7dc63e32-56ce-4be6-97f3-dd84d2dde6eb",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "tGM2Fe9KZv9z6ZOa",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c6116170-5cdd-49ba-8e21-9f4cf2e4a3bc",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "<!--WPOOL_DATA:",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4480,
+        1024
+      ],
+      "id": "c774b55a-1e68-4e02-ad7d-2acd518fa697",
+      "name": "¿Tiene Bloque de Datos?"
+    },
+    {
+      "parameters": {
+        "content": "## Formulario\n**Opcion B",
+        "height": 400,
+        "width": 1140,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4704,
+        1520
+      ],
+      "typeVersion": 1,
+      "id": "e979a7a9-68a3-4068-9099-fabd553cd2d7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "output",
+              "value": "={{ $node[\"AI Agent\"].json.output.split('<')[0].trim() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        5696,
+        1040
+      ],
+      "id": "7d488956-a327-4699-8af1-add8a3eef232",
+      "name": "Retornar Respuesta Despedida"
+    },
+    {
+      "parameters": {
+        "sendTo": "your_email@gmail.com",
+        "subject": "=Nuevo Lead WPOOL: {{ $json[\"Nombre \"] }}",
+        "emailType": "text",
+        "message": "=¡Tienes un nuevo lead registrado!\n\n📌 Información Básica:\n• Nombre: {{ $json[\"Nombre \"] }}\n• WhatsApp: {{ $json[\"whtsapp\"] }}\n• Correo: {{ $json[\"correo \"] }}\n• Localidad: {{ $json[\"localidad\"] }}\n• Necesidad: {{ $json[\"Necesidad\"] }}\n• Urgencia: {{ $json[\"urgencia \"] }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        5440,
+        1024
+      ],
+      "id": "ef277f23-fbb6-4e6a-8787-99405ad34f6c",
+      "name": "Send a message",
+      "webhookId": "2a88210e-7fe9-4453-8c29-6a770e8f8fae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "q1E7HWLnq1WVGkcN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your_email@gmail.com",
+        "subject": "=Nuevo Lead WPOOL: {{ $json[\"Nombre \"] }}",
+        "emailType": "text",
+        "message": "=¡Tienes un nuevo lead registrado!\n\n📌 Información Básica:\n• Nombre: {{ $json[\"Nombre \"] }}\n• WhatsApp: {{ $json[\"whtsapp\"] }}\n• Correo: {{ $json[\"correo \"] }}\n• Localidad: {{ $json[\"localidad\"] }}\n• Necesidad: {{ $json[\"Necesidad\"] }}\n• Urgencia: {{ $json[\"urgencia \"] }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        5648,
+        1728
+      ],
+      "id": "05a8f102-bd3d-4aa8-b641-a477f9f7bb6a",
+      "name": "Send a message1",
+      "webhookId": "2a88210e-7fe9-4453-8c29-6a770e8f8fae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "q1E7HWLnq1WVGkcN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=¡Tienes un nuevo lead registrado!\n\n📌 Información Básica:\n• Nombre: {{ $json[\"Nombre \"] }}\n• WhatsApp: {{ $json[\"whtsapp\"] }}\n• Correo: {{ $json[\"correo \"] }}\n• Localidad: {{ $json[\"localidad\"] }}\n• Necesidad: {{ $json[\"Necesidad\"] }}\n• Urgencia: {{ $json[\"urgencia \"] }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5440,
+        848
+      ],
+      "id": "01fccc85-c93a-4aa6-888e-88b9937a9856",
+      "name": "Send a text message",
+      "webhookId": "919b7322-2c54-4ab9-bd4d-60d7b58d31e6",
+      "credentials": {
+        "telegramApi": {
+          "id": "VP38C0QLEobVSZzY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c6c0743e-a478-4ebd-ab13-0d47dbef967a"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        5136,
+        1024
+      ],
+      "id": "17106a21-fec1-48ff-8234-d46006cb41f5",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "47d85124-c3ee-408b-bc97-51e9b0b2d022"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        5328,
+        1600
+      ],
+      "id": "12161d7b-209b-4da2-bde5-8ab0a84a6906",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=¡Tienes un nuevo lead registrado!\n\n📌 Información Básica:\n• Nombre: {{ $json[\"Nombre \"] }}\n• WhatsApp: {{ $json[\"whtsapp\"] }}\n• Correo: {{ $json[\"correo \"] }}\n• Localidad: {{ $json[\"localidad\"] }}\n• Necesidad: {{ $json[\"Necesidad\"] }}\n• Urgencia: {{ $json[\"urgencia \"] }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5648,
+        1552
+      ],
+      "id": "db0498af-24b4-449f-9da0-73ca3dbe24ab",
+      "name": "Send a text message1",
+      "webhookId": "919b7322-2c54-4ab9-bd4d-60d7b58d31e6",
+      "credentials": {
+        "telegramApi": {
+          "id": "VP38C0QLEobVSZzY",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene Bloque de Datos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pulir JSON": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form": {
+      "main": [
+        [
+          {
+            "node": "Pulir JSON1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pulir JSON1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "¿Tiene Bloque de Datos?": {
+      "main": [
+        [
+          {
+            "node": "Pulir JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retornar Respuesta Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Retornar Respuesta Despedida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        []
+      ]
+    },
+    "Retornar Respuesta Despedida": {
+      "main": [
+        []
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "afc4053e-2295-4976-a66d-22517bf3818a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e6f15dffd64adcbbe6dfea3c18d0d20c731d9a5c6e542fea1b1c38e9a39df167"
+  },
+  "id": "z5kPbjxwfTly5yoc",
+  "tags": []
+}
